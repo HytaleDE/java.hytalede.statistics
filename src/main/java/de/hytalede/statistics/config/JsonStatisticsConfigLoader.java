@@ -14,7 +14,7 @@ import java.nio.file.Path;
  * Expected JSON shape:
  * <pre>
  * {
- *   "endpoint": "https://example.com/api/v1/",
+ *   "endpoint": "https://hyrp.de/api/v1/",
  *   "bearerToken": "REPLACE_WITH_TOKEN",
  *   "vanityUrl": "myserver123",
  *   "sendPlayerList": false,
@@ -48,8 +48,7 @@ public final class JsonStatisticsConfigLoader {
      */
     public static final class RawStatisticsConfig {
         private String endpoint;
-        // Backwards compatibility: previously pingEndpoint was configurable. It is now derived
-        // from endpoint (base API URL) + "ping".
+        // Accept this legacy field. StatisticsConfig derives the ping URL from the API base.
         @SuppressWarnings("unused")
         private String pingEndpoint;
         private String bearerToken;

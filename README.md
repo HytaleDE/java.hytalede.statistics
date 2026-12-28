@@ -11,20 +11,24 @@ Serverside helper that periodically POSTs the active server state to a remote HT
 
 ## Hytale server installation
 
-Plugin 1.0.4 supports stable Hytale Server 0.8.x releases. For Hytale Server 0.7.7, use plugin 1.0.2.
+Plugin 1.0.4 supports stable Hytale Server 0.8.x releases.
 
 1. Stop the server.
 2. If you upgrade, remove the old plugin JAR. Keep `mods/HytaleDE_Statistics/statistics.json`.
 3. Copy `hytalede-statistics-plugin-1.0.4.jar` from [GitHub Releases](https://github.com/HytaleDE/java.hytalede.statistics/releases) or a local build into `mods/`.
 4. Start the server.
-5. For a new installation, set `endpoint`, `bearerToken`, and `vanityUrl` in `mods/HytaleDE_Statistics/statistics.json`. Restart the server.
+5. For a new installation, set `bearerToken` and `vanityUrl` in `mods/HytaleDE_Statistics/statistics.json`. Restart the server.
+
+The community API now uses `https://hyrp.de/api/v1/`. If your configuration uses `api.hytl.de` or `hytl.de`, the plugin switches to the new address in memory. It leaves the file and your credentials unchanged.
+
+Check the server log for `Telemetry accepted (204 No Content)` to confirm that the API accepted your report. The [health check](https://hyrp.de/health) only confirms that the API responds.
 
 To build the plugin locally, use `bash ./mvnw -B -Pwith-hytale clean verify` on Linux/macOS or `mvnw.cmd -B -Pwith-hytale clean verify` on Windows. Maven downloads the 0.8.3 server API from the official Hytale repository.
 
 ## Standalone getting started
 1. **Install dependencies** – Java 25 is required (recommended: Eclipse Temurin 25). Use the included Maven wrapper (`bash ./mvnw` / `mvnw.cmd`) so you don't need Maven installed globally.
    - Make sure `java -version` shows Java 25 (or set `JAVA_HOME` to your Temurin 25 installation).
-2. **Konfigurieren** – kopiere `config/statistics.json` und trage deine Basis-API-URL ein (z.B. `https://api.hytl.de/api/v1/`), deinen Token (ohne `Bearer `) und deine `vanityUrl`. POST geht an `endpoint + "server-api/telemetry"`, Ping an `endpoint + "ping"`. Timeouts und Intervall sind hardcoded.
+2. **Configure the plugin** – copy `config/statistics.json` to `config/statistics.local.json`. Set `bearerToken` without the `Bearer ` prefix and enter your `vanityUrl`.
 3. **Provide metrics** – implement `HytaleServerAdapter` (or a custom `ServerMetricsProvider`) so the reporter knows how to read live player counts, slot limits, version, and enabled plugins from your server runtime.
 4. **Bootstrap the plugin** – instantiate `StatisticsPlugin` with the config path and your adapter, then call `start()` during server startup. Remember to `close()` it when the server stops.
 
@@ -39,7 +43,7 @@ bash ./mvnw -B package
 ## Configuration Reference
 | Key | Description |
 | --- | --- |
-| `endpoint` | Basis-API-URL (z.B. `https://api.hytl.de/api/v1/`). Telemetry: `endpoint + "server-api/telemetry"`, Ping: `endpoint + "ping"`. |
+| `endpoint` | The default base URL is `https://hyrp.de/api/v1/`. The plugin uses `GET server/ping` and `POST server/telemetry`. Custom endpoints keep the previous routes `GET ping` and `POST server-api/telemetry`. |
 | `bearerToken` | Token (ohne `Bearer `). Den Token bekommst du hier: `https://hytalecommunity.de/serverliste/meineserver/` |
 | `vanityUrl` | Teil nach `/server/` (Beispiel: `https://hytalecommunity.de/server/<vanityUrl>`). Erlaubt: `a-z0-9`, Länge 3–32. Wird `trim().toLowerCase()` gesendet. |
 
