@@ -14,6 +14,7 @@ public record StatisticsConfig(
         boolean sendPlayerList,
         boolean sendPluginList
 ) {
+    private static final URI COMMUNITY_API = URI.create("https://hyrp.de/api/v1/");
     public static final Duration FIXED_INTERVAL = Duration.ofMinutes(5);
     public static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     public static final Duration READ_TIMEOUT = Duration.ofSeconds(20); // 15s base + 5s safety buffer
@@ -26,12 +27,21 @@ public record StatisticsConfig(
         endpoint = normalizeBaseApiEndpoint(endpoint);
 
         if (endpoint.getScheme() == null || endpoint.getHost() == null) {
-            throw new IllegalArgumentException("endpoint must be an absolute URL (e.g. https://api.hytl.de/api/v1/)");
+            throw new IllegalArgumentException("endpoint must be an absolute URL (e.g. " + COMMUNITY_API + ")");
         }
 
         String path = endpoint.getPath();
         if (path == null || !path.contains("/api/v1/")) {
-            throw new IllegalArgumentException("endpoint must include /api/v1/ (e.g. https://api.hytl.de/api/v1/)");
+            throw new IllegalArgumentException("endpoint must include /api/v1/ (e.g. " + COMMUNITY_API + ")");
+        }
+
+        // Migrate old installations before any request can send a token to the retired domain.
+        String host = endpoint.getHost();
+        if (host.endsWith(".")) {
+            host = host.substring(0, host.length() - 1);
+        }
+        if ("api.hytl.de".equalsIgnoreCase(host) || "hytl.de".equalsIgnoreCase(host)) {
+            endpoint = COMMUNITY_API;
         }
 
         if (bearerToken.isBlank()) {
@@ -62,11 +72,11 @@ public record StatisticsConfig(
     }
 
     public URI telemetryEndpoint() {
-        return endpoint.resolve("server-api/telemetry");
+        return endpoint.resolve(COMMUNITY_API.equals(endpoint) ? "server/telemetry" : "server-api/telemetry");
     }
 
     public URI pingEndpoint() {
-        return endpoint.resolve("ping");
+        return endpoint.resolve(COMMUNITY_API.equals(endpoint) ? "server/ping" : "ping");
     }
 
     private static URI normalizeBaseApiEndpoint(URI endpoint) {

@@ -1,5 +1,5 @@
 {
-  "endpoint": "https://api.hytl.de/api/v1/",
+  "endpoint": "https://hyrp.de/api/v1/",
   "bearerToken": "REPLACE_WITH_TOKEN",
   "vanityUrl": "myserver123",
   "sendPlayerList": false,
