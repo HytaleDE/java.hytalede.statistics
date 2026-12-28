@@ -1,7 +1,7 @@
 {
   "Group": "HytaleDE",
   "Name": "Statistics",
-  "Version": "1.0.2",
+  "Version": "1.0.4",
   "Description": "Periodically POSTs the active server state to a remote HTTPS endpoint.",
   "Authors": [
     {
@@ -10,5 +10,5 @@
   ],
   "Website": "https://hytalecommunity.de",
   "Main": "de.hytalede.statistics.hytale.StatisticsHytalePlugin",
-  "ServerVersion": "~0.7.7"
+  "ServerVersion": "0.8.x"
 }

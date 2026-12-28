@@ -57,8 +57,8 @@ public final class StatisticsHytalePlugin extends JavaPlugin {
 
 	private StatisticsPlugin core;
 	private CachedHytaleServerAdapter cachedAdapter;
-	private ScheduledFuture<Void> cacheTask;
-	private ScheduledFuture<Void> delayedStartTask;
+	private ScheduledFuture<?> cacheTask;
+	private ScheduledFuture<?> delayedStartTask;
 	private boolean sendPlayerList;
 	private boolean sendPluginList;
 	/**
@@ -76,23 +76,21 @@ public final class StatisticsHytalePlugin extends JavaPlugin {
 		Path configPath = getDataDirectory().resolve(CONFIG_FILENAME);
 		ensureDefaultConfig(configPath);
 
-		this.cachedAdapter = new CachedHytaleServerAdapter();
-		startCacheUpdates();
-
 		// Validate config early so a broken JSON doesn't crash later in start(), and the log points to the real cause.
 		try {
 			StatisticsConfig config = new JsonStatisticsConfigLoader(configPath).load();
 			this.sendPlayerList = config.sendPlayerList();
 			this.sendPluginList = config.sendPluginList();
 		} catch (Exception e) {
-			getLogger().at(Level.SEVERE).withCause(e).log(
-					"Invalid statistics config (%s). Required fields: endpoint, bearerToken, vanityUrl. Plugin will not start until fixed.",
+			getLogger().at(Level.WARNING).withCause(e).log(
+					"Invalid statistics config (%s). Check endpoint, bearerToken and vanityUrl. Statistics reporting will not start.",
 					configPath.toAbsolutePath().toString()
 			);
 			this.core = null;
 			return;
 		}
 
+		this.cachedAdapter = new CachedHytaleServerAdapter();
 		this.core = new StatisticsPlugin(configPath, cachedAdapter);
 
 		// /stats ...
@@ -102,7 +100,6 @@ public final class StatisticsHytalePlugin extends JavaPlugin {
 	@Override
 	protected void start() {
 		if (core == null) {
-			getLogger().at(Level.WARNING).log("Statistics core was not initialized; skipping start()");
 			return;
 		}
 
@@ -111,9 +108,9 @@ public final class StatisticsHytalePlugin extends JavaPlugin {
 			return;
 		}
 
+		startCacheUpdates();
 		getLogger().at(Level.INFO).log("Statistics reporting will start in %d seconds...", STARTUP_DELAY_SECONDS);
-		@SuppressWarnings("unchecked")
-		ScheduledFuture<Void> task = (ScheduledFuture<Void>)(ScheduledFuture<?>) HytaleServer.SCHEDULED_EXECUTOR.schedule(() -> {
+		this.delayedStartTask = getTaskRegistry().schedule(() -> {
 			try {
 				StatisticsPlugin c = this.core;
 				if (c == null || isDisabled()) {
@@ -129,8 +126,6 @@ public final class StatisticsHytalePlugin extends JavaPlugin {
 				getLogger().at(Level.SEVERE).withCause(t).log("Unhandled exception while starting statistics reporting (delayed start)");
 			}
 		}, STARTUP_DELAY_SECONDS, TimeUnit.SECONDS);
-		this.delayedStartTask = task;
-		getTaskRegistry().registerTask(task);
 	}
 
 	@Override
@@ -155,8 +150,7 @@ public final class StatisticsHytalePlugin extends JavaPlugin {
 	private void startCacheUpdates() {
 		stopCacheUpdates();
 
-		@SuppressWarnings("unchecked")
-		ScheduledFuture<Void> task = (ScheduledFuture<Void>)(ScheduledFuture<?>) HytaleServer.SCHEDULED_EXECUTOR.scheduleAtFixedRate(() -> {
+		this.cacheTask = getTaskRegistry().scheduleAtFixedRate(() -> {
 			try {
 				// Snapshot adapter reference to avoid races with shutdown().
 				CachedHytaleServerAdapter adapter = this.cachedAdapter;
@@ -203,10 +197,6 @@ public final class StatisticsHytalePlugin extends JavaPlugin {
 				getLogger().at(Level.SEVERE).withCause(t).log("Unhandled exception in statistics cache scheduler");
 			}
 		}, 0, CACHE_REFRESH_SECONDS, TimeUnit.SECONDS);
-		this.cacheTask = task;
-
-		// Ensure this task is cleaned up when the plugin unloads.
-		getTaskRegistry().registerTask(task);
 	}
 
 	private void stopCacheUpdates() {

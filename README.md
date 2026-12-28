@@ -11,9 +11,15 @@ Serverside helper that periodically POSTs the active server state to a remote HT
 
 ## Hytale server installation
 
-For Hytale Server 0.7.7, download `hytalede-statistics-plugin-1.0.2.jar` from [GitHub Releases](https://github.com/HytaleDE/java.hytalede.statistics/releases) and place it in the server's `mods/` directory. Start the server once to create the plugin configuration, then set `endpoint`, `bearerToken`, and `vanityUrl` in `mods/HytaleDE_Statistics/statistics.json` and restart.
+Plugin 1.0.4 supports stable Hytale Server 0.8.x releases. For Hytale Server 0.7.7, use plugin 1.0.2.
 
-To build the same plugin locally, use `bash ./mvnw -B -Pwith-hytale clean verify` on Linux/macOS or `mvnw.cmd -B -Pwith-hytale clean verify` on Windows. Maven downloads the server API from the official Hytale repository.
+1. Stop the server.
+2. If you upgrade, remove the old plugin JAR. Keep `mods/HytaleDE_Statistics/statistics.json`.
+3. Copy `hytalede-statistics-plugin-1.0.4.jar` from [GitHub Releases](https://github.com/HytaleDE/java.hytalede.statistics/releases) or a local build into `mods/`.
+4. Start the server.
+5. For a new installation, set `endpoint`, `bearerToken`, and `vanityUrl` in `mods/HytaleDE_Statistics/statistics.json`. Restart the server.
+
+To build the plugin locally, use `bash ./mvnw -B -Pwith-hytale clean verify` on Linux/macOS or `mvnw.cmd -B -Pwith-hytale clean verify` on Windows. Maven downloads the 0.8.3 server API from the official Hytale repository.
 
 ## Standalone getting started
 1. **Install dependencies** – Java 25 is required (recommended: Eclipse Temurin 25). Use the included Maven wrapper (`bash ./mvnw` / `mvnw.cmd`) so you don't need Maven installed globally.
@@ -49,7 +55,7 @@ Artifacts are generated under `target/` (JAR + sources JAR).
 The produced JAR has a `Main-Class` and can be started directly:
 
 ```
-java -jar target/hytalede-statistics-plugin-standalone-1.0.2.jar config/statistics.local.json
+java -jar target/hytalede-statistics-plugin-standalone-1.0.4.jar config/statistics.local.json
 ```
 
 
